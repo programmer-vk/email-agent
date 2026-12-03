@@ -1,0 +1,18 @@
+[Unit]
+Description=Gmail agent - web app (Streamlit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=emailagent
+WorkingDirectory=/opt/email-agent
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/email-agent/.venv/bin/python -m streamlit run ui/app.py \
+    --server.address 127.0.0.1 --server.port 8501 --server.headless true \
+    --browser.gatherUsageStats false --server.fileWatcherType none
+Restart=always
+RestartSec=5
+MemoryMax=600M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=Gmail agent - nightly database backup
+
+[Service]
+Type=oneshot
+User=emailagent
+ExecStart=/usr/local/bin/email-agent-backup

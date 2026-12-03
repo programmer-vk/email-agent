@@ -1,0 +1,33 @@
+python-dotenv>=1.0
+requests>=2.31
+cryptography>=42.0
+
+# App
+streamlit>=1.67
+sqlalchemy>=2.0
+bcrypt>=4.1
+
+# Tracing (optional, enabled via LANGSMITH_TRACING)
+langsmith>=0.16
+
+# Tests
+pytest>=8.0
+
+# Gmail
+google-auth>=2.29
+google-auth-oauthlib>=1.2
+google-api-python-client>=2.120
+
+# Email parsing (HTML, PDF, DOCX attachments)
+beautifulsoup4>=4.12
+pypdf>=5.0
+python-docx>=1.1
+
+# JEV (TypeSafe)
+typesafe-sdk
+
+# Drafts
+openai>=1.60
+
+# WhatsApp
+twilio>=9.0

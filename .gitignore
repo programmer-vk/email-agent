@@ -1,0 +1,33 @@
+# Secrets: never commit
+.env
+*.env
+.env.*
+!.env.example
+secrets/
+credentials*.json
+token*.json
+*service-account*.json
+*.pem
+*.key
+google_compute_engine*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data, logs, build output
+*.db
+*.db-wal
+*.db-shm
+*.db.gz
+data/
+logs/
+*.tgz
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
