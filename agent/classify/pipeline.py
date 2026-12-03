@@ -162,6 +162,10 @@ def _store(user_id: int, work: _Work, result: ClassifyResult) -> None:
            process_outputs=lambda r: r.__dict__ if isinstance(r, ClassifyResult) else {"output": str(r)})
 def classify_user(user_id: int, limit: int = BATCH_LIMIT, service_factory: ServiceFactory = build_service,
                   ask: AskJev = ask_jev, on_progress: Callable[[int, int], None] | None = None) -> ClassifyResult:
+    from agent import demo
+
+    if ask is ask_jev and demo.is_demo_user(user_id):
+        ask = demo.ask  # canned answers: the demo never calls JEV
     result = ClassifyResult(user_id=user_id)
     pending = pending_threads(user_id, limit)
     if not pending:

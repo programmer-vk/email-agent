@@ -3,7 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from agent.models import User
+from agent.models import ROLE_DEMO, User
 from agent.services import audit, auth, gmail_oauth
 
 
@@ -12,7 +12,7 @@ class UserAdminError(Exception):
 
 
 def list_users(s: Session) -> list[User]:
-    return list(s.scalars(select(User).order_by(User.created_at)))
+    return list(s.scalars(select(User).where(User.role != ROLE_DEMO).order_by(User.created_at)))
 
 
 def set_active(s: Session, target: User, active: bool, actor: User) -> None:

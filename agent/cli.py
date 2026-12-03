@@ -98,7 +98,8 @@ def _classify(email: str | None, all_users: bool, limit: int) -> None:
         print(f"user {uid}: {classify_user(uid, limit=limit).summary()}")
 
 
-def _eval(email: str | None, do_tune: bool, apply: bool) -> None:
+def _eval(email: str | None, do_tune: bool, apply: bool, run_baseline: bool = False,
+          report: str | None = None) -> None:
     from agent.classify.evaluate import load_examples, evaluate, tune
     from agent.models import BUCKETS
     from agent.services import app_settings
@@ -130,6 +131,28 @@ def _eval(email: str | None, do_tune: bool, apply: bool) -> None:
                 app_settings.put(s, app_settings.POLICY_THRESHOLDS, best.to_dict())
             print("  applied. New emails use the tuned thresholds.")
 
+    uid = _user_id(email) if email else None
+    if run_baseline:
+        from agent.classify import baseline
+
+        res = baseline.run(uid, on_progress=lambda i, n: print(f"\r  baseline {i}/{n}", end="", flush=True))
+        print(f"\nBaseline ({baseline.model_name()}): {res.done} classified, {res.skipped} skipped, "
+              f"{res.errors} errors")
+    if report or run_baseline:
+        from pathlib import Path
+
+        from agent import metrics
+        from agent.classify.evaluate import compare, report_markdown
+
+        with session_scope() as s:
+            th = app_settings.load_thresholds(s)
+        text = report_markdown(compare(th, uid), metrics.prices())
+        if report:
+            Path(report).write_text(text, encoding="utf-8")
+            print(f"Report written to {report}")
+        else:
+            print(text)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m agent.cli")
@@ -160,6 +183,8 @@ def main() -> None:
     ev.add_argument("--email", help="only this user's labels (default: all)")
     ev.add_argument("--tune", action="store_true", help="search for better thresholds")
     ev.add_argument("--apply", action="store_true", help="save the tuned thresholds")
+    ev.add_argument("--baseline", action="store_true", help="also run the plain-LLM baseline on labelled emails")
+    ev.add_argument("--report", metavar="PATH", help="write a Markdown report (e.g. docs/evaluation.md)")
 
     args = parser.parse_args()
     try:
@@ -183,7 +208,7 @@ def _run(args) -> None:
     elif args.cmd == "classify":
         _classify(args.email, args.all, args.limit)
     elif args.cmd == "eval":
-        _eval(args.email, args.tune, args.apply)
+        _eval(args.email, args.tune, args.apply, args.baseline, args.report)
 
 
 if __name__ == "__main__":

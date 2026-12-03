@@ -20,7 +20,7 @@ from agent.db import init_db, session_scope, utcnow
 from agent.gmail import push
 from agent.gmail.client import GmailAuthError
 from agent.gmail.sync import SyncBusy, sync_user
-from agent.models import GmailToken, SyncState, User
+from agent.models import ROLE_DEMO, GmailToken, SyncState, User
 from agent.notify import service as notify
 from agent.services import app_settings
 from agent.tracing import flush
@@ -88,7 +88,7 @@ def _active_user_ids() -> list[int]:
     with session_scope() as s:
         return list(s.scalars(
             select(GmailToken.user_id).join(User, User.id == GmailToken.user_id)
-            .where(User.is_active.is_(True), GmailToken.status == "ok")))
+            .where(User.is_active.is_(True), GmailToken.status == "ok", User.role != ROLE_DEMO)))
 
 
 def _sync_due(user_id: int, poll: timedelta) -> bool:
@@ -141,6 +141,10 @@ def tick(**deps) -> dict:
             log.exception("user %s failed: %s", uid, exc)
 
     stats["alerts"] += automation.gmail_expiry_alerts()
+    from agent import demo
+
+    if demo.enabled():
+        stats["demo_cleaned"] = demo.cleanup()
     sent = notify.dispatch_due()
     stats["sent"] = sent["sent"]
     return stats

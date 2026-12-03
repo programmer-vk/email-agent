@@ -1,0 +1,7 @@
+# Lint for real errors only (syntax, undefined names, unused imports). Run: ruff check .
+target-version = "py311"
+line-length = 120
+extend-exclude = [".venv", "data"]
+
+[lint]
+select = ["E9", "F"]

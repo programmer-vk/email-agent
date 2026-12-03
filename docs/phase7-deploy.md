@@ -131,7 +131,7 @@ sudo -u emailagent bash -c 'cd /opt/email-agent && .venv/bin/python -m agent.cli
 | Web log | `journalctl -u email-agent-web -f` |
 | Restart | `sudo systemctl restart email-agent-worker email-agent-web` |
 | Status | `systemctl status email-agent-worker email-agent-web caddy` |
-| Deploy a new version | upload the new `email-agent.tgz` like in step 7, then `sudo bash /opt/email-agent/deploy/update.sh ~/email-agent.tgz` |
+| Deploy a new version | On your PC: `powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1` (package → upload → `update.sh`). Manual: upload `email-agent.tgz`, then `sudo bash /opt/email-agent/deploy/update.sh ~/email-agent.tgz` |
 | Backups | `/var/backups/email-agent/` (nightly 02:30, last 7 kept). Off-VM copy: create a US bucket, put `BACKUP_BUCKET=gs://your-bucket` in `/etc/email-agent/backup.env` |
 | Run a backup now | `sudo systemctl start email-agent-backup` |
 

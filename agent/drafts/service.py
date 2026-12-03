@@ -10,7 +10,7 @@ from sqlalchemy import select
 from agent.db import session_scope, utcnow
 from agent.drafts import compose
 from agent.drafts.writer import DraftText, WriterError, write_draft
-from agent.gmail.client import GmailAuthError, build_service, execute, make_fetcher
+from agent.gmail.client import build_service, execute, make_fetcher
 from agent.gmail.normalize import ThreadState, build_thread_state
 from agent.gmail.parse import extract_bodies, message_meta, real_messages
 from agent.gmail.sync import ServiceFactory, _handle_refresh_error, _load_user
@@ -115,6 +115,10 @@ def create_or_regenerate(user_id: int, thread_id: str, created_by: str = "user",
                          service_factory: ServiceFactory = build_service, writer: Writer = write_draft) -> DraftOutcome:
     from google.auth.exceptions import RefreshError
 
+    from agent import demo
+
+    if writer is write_draft and demo.is_demo_user(user_id):
+        writer = demo.writer  # canned text: the demo never calls OpenAI
     if _drafts_today(user_id) >= DAILY_DRAFT_CAP:
         raise DraftError(f"Daily draft limit reached ({DAILY_DRAFT_CAP}). Try again tomorrow.")
     name, address, service = _load_user(user_id, service_factory)

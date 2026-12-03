@@ -14,7 +14,8 @@ import streamlit as st  # noqa: E402
 
 from agent.db import init_db  # noqa: E402
 from ui import session  # noqa: E402
-from ui.views import accept_invite, admin, dashboard, labeling, login, oauth_callback, settings  # noqa: E402
+from ui.views import (accept_invite, admin, dashboard, evaluation, labeling, login,  # noqa: E402
+                      oauth_callback, settings, usage)
 
 st.set_page_config(page_title="Gmail Agent", page_icon="📬", layout="wide")
 
@@ -54,11 +55,16 @@ pages = {
     "settings": st.Page(settings.render, title="My Settings", icon="⚙️", url_path="settings"),
 }
 if user.is_admin:
+    pages["usage"] = st.Page(usage.render, title="Usage & performance", icon="📈", url_path="usage")
+    pages["evaluation"] = st.Page(evaluation.render, title="Evaluation", icon="🎯", url_path="evaluation")
     pages["admin"] = st.Page(admin.render, title="Admin", icon="🛡️", url_path="admin")
 
 with st.sidebar:
     st.markdown(f"**{user.name}**")
-    st.caption(f"{user.email} · {user.role}")
+    if user.is_demo:
+        st.caption("🧪 Demo account · fictional inbox · deleted after 2 h")
+    else:
+        st.caption(f"{user.email} · {user.role}")
     if st.button("Sign out", width="stretch"):
         session.sign_out()
         st.rerun()

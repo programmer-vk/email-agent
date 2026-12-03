@@ -1,5 +1,11 @@
 # 📬 Gmail Agent
 
+[![CI](https://github.com/programmer-vk/email-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/programmer-vk/email-agent/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+![Deploy](https://img.shields.io/badge/deploy-GCP%20e2--micro-4285F4)
+
+**▶ Live demo: [vk-agent.duckdns.org](https://vk-agent.duckdns.org)**: click **Try the live demo**. You get a private, fictional inbox; no sign-up or Google account is needed.
+
 A multi-user, invite-only AI assistant for Gmail. It reads your inbox, decides what needs your attention, writes reply **drafts** into Gmail and alerts you on **Telegram / WhatsApp** when something is urgent. **It never sends email on its own.**
 
 - **Triage**: every thread lands in one of three lists:
@@ -9,6 +15,10 @@ A multi-user, invite-only AI assistant for Gmail. It reads your inbox, decides w
 - **Drafts**: professional English replies written into the Gmail thread as unsent drafts. They are regenerated on demand and never stored by the app.
 - **Alerts**: urgent mail triggers Telegram and WhatsApp messages with sender, subject and reason. The email body is never included.
 - **Live mode**: Gmail push through Google Cloud Pub/Sub. New mail is processed within seconds.
+- **Measured, not guessed**:
+  - an **Evaluation** page scores the agent against hand-labelled emails (precision, recall and F1 per list, a confusion matrix, missed replies) and against a plain one-prompt LLM baseline;
+  - a **Usage & performance** page tracks cost per email and p50/p95 latency from email arrival to alert and to draft.
+- **Public demo**: per-visitor fictional inbox with a "simulate a new email" button. Demo users never touch real APIs and are deleted after 2 h.
 
 > Decisions are made by **JEV (TypeSafe System One)**: structured questions with probabilities. Text is written by **OpenAI `gpt-5-nano`**. A deterministic **policy engine** in between turns answers into actions, so every decision is explainable and auditable.
 
@@ -103,7 +113,10 @@ email-agent/
 │   ├── tracing.py              # LangSmith wrappers with content redaction
 │   ├── automation.py           # Dev/live settings, draft timers, urgent alerts, Gmail-expiry reminders
 │   ├── worker.py               # Background loop: push → sync → classify → timers → drafts → alerts
-│   ├── cli.py                  # Admin CLI: init-db, create-admin, sync, classify, eval/tune, show-thread
+│   ├── cli.py                  # Admin CLI: init-db, create-admin, sync, classify, eval/tune/baseline/report
+│   ├── metrics.py              # Cost per email, tokens, p50/p95 latency (email → alert / draft)
+│   ├── demo/                   # Public demo: per-visitor fictional inbox, canned AI answers, auto-cleanup
+│   │   └── fake_gmail.py       # In-memory Gmail API (used by the demo and the tests)
 │   ├── gmail/
 │   │   ├── client.py           # Gmail service builder, credential cache, retry/backoff for quotas
 │   │   ├── sync.py             # Full + incremental (historyId) sync, per-user lease
@@ -115,7 +128,8 @@ email-agent/
 │   │   ├── jev.py              # JEV call + answer parsing
 │   │   ├── policy.py           # Thresholds, prescreen rules, answers → bucket + reason
 │   │   ├── pipeline.py         # Classify a user's threads (parallel, daily caps)
-│   │   └── evaluate.py         # Compare against your labels, tune thresholds
+│   │   ├── evaluate.py         # Precision/recall/F1, confusion matrix, severity, threshold tuning, report
+│   │   └── baseline.py         # Plain one-prompt LLM classifier, for comparison
 │   ├── drafts/
 │   │   ├── writer.py           # OpenAI prompt + JSON schema for the reply
 │   │   ├── compose.py          # Reply-all recipients, subject, RFC 2822 raw message
@@ -133,7 +147,8 @@ email-agent/
 ├── ui/                         # Streamlit app
 │   ├── app.py                  # Entry point, navigation, OAuth callback + invite routing
 │   ├── session.py              # Cookie session, current user, flash messages
-│   └── views/                  # login, accept_invite, dashboard (Inbox), labeling, settings, admin, oauth_callback
+│   └── views/                  # login, dashboard (Inbox), labeling, settings, admin, usage, evaluation, …
+├── .github/workflows/ci.yml    # Lint + tests on 3.11/3.12; auto-deploy to the VM on main (docs/ci-cd.md)
 ├── deploy/                     # Production on a Debian/Ubuntu VM
 │   ├── setup.sh                # One-shot install: swap, venv, systemd, Caddy HTTPS, DuckDNS, backups
 │   ├── update.sh               # Deploy a new version (backup → unpack → migrate → restart)
@@ -188,11 +203,13 @@ Then sign in, open **My Settings** and click **Connect Gmail**. Your inbox appea
 
 After the first install, `deploy/update.sh` ships a new version.
 
-## Tests
+## Tests & CI
 
 ```bash
+ruff check .
 python -m pytest -q
 ```
+GitHub Actions runs both on Python 3.11 and 3.12 for every push. On `main` it then deploys to the VM over SSH and runs a health check ([docs/ci-cd.md](docs/ci-cd.md)).
 The suite covers auth, invites, OAuth, sync, normalization, policy, drafts, automation, push and the UI. Real credentials are blanked in tests, so no test reaches Gmail, JEV, OpenAI, Telegram or Twilio.
 
 ---
@@ -209,6 +226,14 @@ The suite covers auth, invites, OAuth, sync, normalization, policy, drafts, auto
 - **Alerts** contain sender, subject and reason only, never the email body.
 - **LangSmith tracing** is off by default. When on, email content is redacted unless you explicitly disable redaction.
 - **Shared keys:** the admin owns the JEV, OpenAI, Twilio, Telegram, SMTP and Google OAuth keys. Users only connect their own Gmail.
+
+## Evaluation
+
+Label emails on the **🏷️ Label** page, then open **🎯 Evaluation**, or run:
+```bash
+python -m agent.cli eval --baseline --report docs/evaluation.md
+```
+The report covers accuracy, macro-F1, per-list precision and recall, missed replies (reply needed but sorted as *Do Not Respond*) and late urgent emails, compared with a plain-LLM baseline on the same emails, including classification cost per email.
 
 ## Roadmap
 

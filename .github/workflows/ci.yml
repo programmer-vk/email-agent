@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint + tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt ruff
+      - name: Lint (syntax errors, undefined names, unused imports)
+        run: ruff check .
+      - name: Tests (no real services are called)
+        run: python -m pytest -q
+
+  deploy:
+    name: Deploy to VM
+    needs: test
+    # Only for pushes to main, and only once the repository variable DEPLOY_ENABLED=true is set
+    # (Settings → Secrets and variables → Actions → Variables). See docs/ci-cd.md.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Package (code only: no .env, data or secrets)
+        run: |
+          tar --exclude=__pycache__ -czf email-agent.tgz \
+            agent ui deploy scripts docs requirements.txt .env.example ROADMAP.md README.md
+
+      - name: SSH key and pinned host key
+        env:
+          SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload
+        run: scp -o BatchMode=yes email-agent.tgz "deploy@${VM_HOST}:email-agent.tgz"
+
+      - name: Install and restart (backup → unpack → requirements → migrate → restart)
+        run: ssh -o BatchMode=yes "deploy@${VM_HOST}" "sudo /usr/bin/bash /opt/email-agent/deploy/update.sh /home/deploy/email-agent.tgz"
+
+      - name: Health check
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 10 "https://${VM_HOST}/_stcore/health" | grep -q ok; then
+              echo "App is healthy"; exit 0
+            fi
+            sleep 10
+          done
+          echo "Health check failed"; exit 1

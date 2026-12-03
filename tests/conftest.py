@@ -58,7 +58,7 @@ def isolated_env(tmp_path, monkeypatch):
     # Real credentials from .env must never reach tests: no network calls to real services.
     for name in ("TELEGRAM_BOT_TOKEN", "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "CALLMEBOT_API_KEY",
                  "OPENAI_API_KEY", "TYPESAFE_API_KEY", "LANGSMITH_API_KEY",
-                 "GMAIL_PUBSUB_TOPIC", "GMAIL_PUBSUB_SUBSCRIPTION", "GOOGLE_APPLICATION_CREDENTIALS"):
+                 "GMAIL_PUBSUB_TOPIC", "GMAIL_PUBSUB_SUBSCRIPTION", "GOOGLE_APPLICATION_CREDENTIALS", "DEMO_ENABLED"):
         monkeypatch.setenv(name, "")
 
     # Never touch a real mail server.

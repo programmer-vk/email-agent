@@ -14,7 +14,7 @@ from sqlalchemy import select
 from agent.db import session_scope, utcnow
 from agent.drafts import service as drafts
 from agent.gmail.client import GmailAuthError
-from agent.models import DraftTimer, GmailToken, User
+from agent.models import ROLE_DEMO, DraftTimer, GmailToken, User
 from agent.notify import service as notify
 from agent.services import app_settings, gmail_oauth, triage
 
@@ -186,7 +186,7 @@ def gmail_expiry_alerts(now: datetime | None = None) -> int:
     now = now or utcnow()
     queued = 0
     with session_scope() as s:
-        for token in s.scalars(select(GmailToken).join(User, User.id == GmailToken.user_id).where(User.is_active.is_(True))):
+        for token in s.scalars(select(GmailToken).join(User, User.id == GmailToken.user_id).where(User.is_active.is_(True), User.role != ROLE_DEMO)):
             key = token.connected_at.strftime("%Y%m%d%H%M%S")
             days = gmail_oauth.days_left(token)
             if token.status != "ok" or days <= 0:

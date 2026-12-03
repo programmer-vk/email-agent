@@ -26,6 +26,10 @@ class CurrentUser:
     def is_admin(self) -> bool:
         return self.role == "admin"
 
+    @property
+    def is_demo(self) -> bool:
+        return self.role == "demo"
+
 
 def _cookie_token() -> str | None:
     try:

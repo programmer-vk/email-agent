@@ -28,6 +28,11 @@ _creds_lock = threading.Lock()
 def build_service(token: GmailToken):
     from googleapiclient.discovery import build
 
+    from agent import demo
+
+    if demo.is_demo_user(token.user_id):  # public demo: in-memory fictional inbox, never Google
+        return demo.mailbox(token)
+
     key = (token.user_id, hash_token(token.encrypted_refresh_token))
     with _creds_lock:
         creds = _creds_cache.get(key)

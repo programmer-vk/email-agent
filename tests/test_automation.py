@@ -12,7 +12,7 @@ from agent.models import DraftTimer, GmailDraft, GmailThread, GmailToken, LinkCo
 from agent.notify import channels
 from agent.notify import service as notify
 from agent.notify.channels import ChannelError
-from agent.security import encrypt, hash_token
+from agent.security import encrypt
 from agent.services import triage
 from tests.gmail_fakes import FakeGmail, message, thread
 from tests.test_classify_pipeline import fake_jev

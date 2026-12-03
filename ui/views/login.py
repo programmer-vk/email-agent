@@ -12,6 +12,19 @@ def render() -> None:
         st.caption("Invite-only. Ask your admin for an invite link.")
         session.show_flash()
 
+        from agent import demo
+
+        if demo.enabled():
+            with st.container(border=True):
+                st.markdown("**👀 Just looking?** Try it with a fictional inbox. No sign-up, no Google account. "
+                            "Your demo account is deleted after 2 hours.")
+                if st.button("Try the live demo", type="primary", width="stretch"):
+                    with st.spinner("Preparing your demo inbox…"):
+                        user_id = demo.create_demo_user()
+                    session.sign_in(user_id)
+                    st.rerun()
+            st.caption("Have an account? Sign in:")
+
         with st.form("login"):
             email = st.text_input("Email")
             password = st.text_input("Password", type="password")

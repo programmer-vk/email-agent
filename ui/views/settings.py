@@ -222,9 +222,27 @@ def _notifications_section(user_id: int) -> None:
                     st.error(str(exc))
 
 
+def _demo_settings() -> None:
+    """Demo accounts can't connect Gmail, message phones or change passwords."""
+    st.info("🧪 **Demo account:** settings are read-only. Here is what a real user configures:")
+    st.markdown(
+        "**Gmail**\n"
+        "- **Connect Gmail** with Google sign-in (OAuth 2.0 + PKCE). The agent asks for *read*, *compose* and "
+        "*modify* access only. It **cannot send** email.\n"
+        "- Connection health, days until Google asks to reconnect, Test / Reconnect / Disconnect.\n\n"
+        "**Notifications** for 🔴 Respond Now emails (sender, subject and reason; never the email body)\n"
+        "- **Telegram**: one-click link to the bot.\n"
+        "- **WhatsApp**: via Twilio or CallMeBot, with a test message and per-channel on/off.\n\n"
+        "**Password**: change it at any time. Accounts lock for 15 minutes after 5 failed sign-ins."
+    )
+
+
 def render() -> None:
     user = session.require_user()
     st.title("⚙️ My Settings")
+    if user.is_demo:
+        _demo_settings()
+        return
     _gmail_section(user.id)
     st.divider()
     _notifications_section(user.id)

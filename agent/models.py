@@ -9,6 +9,7 @@ from agent.db import Base, utcnow
 
 ROLE_ADMIN = "admin"
 ROLE_USER = "user"
+ROLE_DEMO = "demo"  # public demo visitor: fake inbox, skipped by the worker
 
 
 class User(Base):
@@ -247,6 +248,25 @@ class ThreadTriage(Base):
     override_bucket: Mapped[str | None] = mapped_column(String(8))  # user moved it
     status: Mapped[str] = mapped_column(String(12), default="open")  # open | done | dismissed | reviewed
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class BaselineResult(Base):
+    """Evaluation only: what a plain LLM classifier (no JEV, no policy) said for a labelled message."""
+
+    __tablename__ = "baseline_results"
+    __table_args__ = (UniqueConstraint("user_id", "message_id", "model"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    thread_id: Mapped[str] = mapped_column(String(32))
+    message_id: Mapped[str] = mapped_column(String(32))
+    model: Mapped[str] = mapped_column(String(64))
+    bucket: Mapped[str] = mapped_column(String(8))
+    reason: Mapped[str] = mapped_column(Text, default="")
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class Label(Base):

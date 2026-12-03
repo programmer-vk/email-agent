@@ -5,7 +5,7 @@ from datetime import timezone
 
 import streamlit as st
 
-from agent import automation
+from agent import automation, demo
 from agent.classify.pipeline import classify_user
 from agent.worker import worker_status
 from agent.db import session_scope
@@ -145,7 +145,7 @@ def _thread_dialog(user_id: int, gmail_address: str | None, item) -> None:
 
     st.divider()
     _draft_section(user_id, item)
-    if gmail_address:
+    if gmail_address and not demo.is_demo_user(user_id):
         url = f"https://mail.google.com/mail/?authuser={gmail_address}#all/{item.thread_id}"
         st.link_button("Open in Gmail ↗", url)
 
@@ -287,6 +287,35 @@ def _list(user_id: int, gmail_address: str | None, items, empty: str, name: str,
 REFRESH_SECONDS = 30
 
 
+def _demo_bar(user_id: int) -> None:
+    """Demo only: explain, and let the visitor receive a new email the way the live worker would."""
+    with st.container(border=True):
+        c1, c2 = st.columns([3, 1.3], vertical_alignment="center")
+        c1.markdown("**🧪 Demo inbox.** Fictional emails, sorted by the agent. Open a card to see *why* it was "
+                    "sorted that way and the reply draft. Nothing is ever sent.")
+        if c2.button("📨 Simulate a new email", type="primary", width="stretch"):
+            subject = demo.simulate_new_email(user_id)
+            if subject is None:
+                session.flash("info", "That was the last scripted email. Sign out and start a new demo to reset.")
+                st.rerun()
+            sync_user(user_id)
+            classify_user(user_id)
+            with session_scope() as s:
+                item = next((i for i in triage.list_items(s, user_id) if i.subject == subject), None)
+            if item and item.bucket in ("now", "today"):
+                drafts.create_or_regenerate(user_id, item.thread_id, created_by="auto")
+            if item and item.bucket == "now":
+                st.session_state["demo_alert"] = automation.urgent_text(item, None)
+            label = {"now": "🔴 Respond Now", "today": "🟡 Respond Today", "dnr": "⚪ Do Not Respond"}
+            session.flash("success", f"New email: “{subject}” → {label.get(item.bucket if item else None, 'sorted')}"
+                          + (" · reply draft ready" if item and item.bucket in ("now", "today") else ""))
+            st.rerun()
+    alert = st.session_state.pop("demo_alert", None)
+    if alert:
+        st.warning("🔔 **In the real app this alert goes to your Telegram and WhatsApp now:**")
+        st.code(alert, language=None)
+
+
 def _inbox_fingerprint(user_id: int) -> tuple:
     """Changes whenever the worker syncs new mail, classifies, drafts or fires a timer."""
     from sqlalchemy import func, select
@@ -318,6 +347,8 @@ def render() -> None:
     user = session.require_user()
     st.title("📥 Inbox")
     _auto_refresh(user.id)
+    if user.is_demo:
+        _demo_bar(user.id)
     can_sync, gmail_address = _gmail_status(user.id)
     hb = worker_status()
     with session_scope() as s:
