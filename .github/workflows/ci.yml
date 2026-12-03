@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Package (code only: no .env, data or secrets)
+      - name: Package (code only, no .env, data or secrets)
         run: |
           tar --exclude=__pycache__ -czf email-agent.tgz \
             agent ui deploy scripts docs requirements.txt .env.example ROADMAP.md README.md
