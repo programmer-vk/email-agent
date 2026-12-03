@@ -24,9 +24,18 @@ A multi-user, invite-only AI assistant for Gmail. It reads your inbox, decides w
 |---|---|
 | ![Settings](docs/screenshots/settings.png) | ![Admin](docs/screenshots/admin-automation.png) |
 
-| Urgent alert (Telegram / WhatsApp) | Draft in Gmail |
-|---|---|
-| ![Alert](docs/screenshots/alert.png) | ![Gmail draft](docs/screenshots/gmail-draft.png) |
+An urgent alert as it arrives on Telegram / WhatsApp (sender, subject and reason only, never the email body):
+
+```text
+🔴 Urgent email
+From: Priya Sharma <priya@acme-example.com>
+Subject: URGENT: Checkout API down, need go/no-go on rollback
+Why: Approval needed (0.85); urgency: right now (P=0.90).
+Reply draft in Gmail: now
+Open: https://<your-domain>
+```
+
+<sub>Screenshots use a demo inbox with fictional people and companies.</sub>
 
 ---
 

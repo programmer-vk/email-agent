@@ -1,14 +1,12 @@
-# Screenshots for the main README
+# Screenshots
 
-Save PNGs here with exactly these names (the main README links to them). Width about 1200–1600 px.
+Used by the main README. They were captured from a **demo instance**: a seeded fake inbox with fictional people and companies (`*-example.com`), with no real accounts or services. No personal data appears in them.
 
-| File | What to capture |
+| File | Shows |
 |---|---|
-| `inbox.png` | **Inbox** page: the 🔴 Now / 🟡 Today / ⚪ Do Not Respond tabs, with a few cards and a "⏱ auto-draft at …" tag |
-| `thread-draft.png` | A thread opened from the Inbox, with the **draft section** (reply text, Regenerate) |
-| `settings.png` | **My Settings**: Gmail connected + Notifications (Telegram linked, WhatsApp) |
-| `admin-automation.png` | **Admin → ⚙️ Automation**: worker running, "Gmail push is on", mode/delay form |
-| `alert.png` | The 🔴 urgent alert in Telegram or WhatsApp on your phone |
-| `gmail-draft.png` | The generated reply as an unsent draft inside the Gmail thread |
+| `inbox.png` | Inbox: Respond Now / Today / Do Not Respond tabs, reasons, auto-draft countdown |
+| `thread-draft.png` | Thread view: JEV reason, cleaned email text, the reply draft as it is in Gmail |
+| `settings.png` | My Settings: Gmail connection with expiry, Telegram + WhatsApp alerts |
+| `admin-automation.png` | Admin → Automation: worker status, Gmail push status, dev/live settings |
 
-**Before you commit, blur or crop personal data:** email addresses, names, phone numbers, chat ids, subjects from real people, your DuckDNS address. On Windows, use Snipping Tool (Win+Shift+S) and its pen to cover them.
+If you replace them with screenshots of your own inbox, blur email addresses, names, phone numbers, chat IDs and your domain first.
