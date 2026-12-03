@@ -67,6 +67,7 @@ def _sync_bar(user_id: int, can_sync: bool) -> None:
             session.flash("error", str(exc))
         except Exception as exc:
             session.flash("error", f"Failed: {type(exc).__name__}: {exc}")
+        st.session_state["inbox_fingerprint"] = _inbox_fingerprint(user_id)  # don't auto-reload over the message
         st.rerun()
 
 
@@ -309,6 +310,7 @@ def _demo_bar(user_id: int) -> None:
             label = {"now": "🔴 Respond Now", "today": "🟡 Respond Today", "dnr": "⚪ Do Not Respond"}
             session.flash("success", f"New email: “{subject}” → {label.get(item.bucket if item else None, 'sorted')}"
                           + (" · reply draft ready" if item and item.bucket in ("now", "today") else ""))
+            st.session_state["inbox_fingerprint"] = _inbox_fingerprint(user_id)  # already showing the change
             st.rerun()
     alert = st.session_state.pop("demo_alert", None)
     if alert:

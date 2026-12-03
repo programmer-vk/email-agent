@@ -520,6 +520,14 @@ Hosting decision: **GCP Compute Engine e2-micro (Always Free, US region)** + **D
 - [ ] Admin usage/cost page; activity log page
 - [ ] Postgres if users grow beyond a handful
 
+### Showcase additions (portfolio)
+- [x] Public demo: "Try the live demo" → private fictional inbox per visitor (in-memory Gmail, canned JEV/OpenAI), simulate-new-email, read-only settings, skipped by the worker, deleted after 2 h (max 30)
+- [x] Evaluation: precision/recall/F1 per list, confusion matrix, missed/late counts, threshold tuning, plain-LLM baseline, Markdown report (Admin → 🎯 Evaluation, `cli eval --baseline --report`)
+- [x] Usage & performance: cost per email (tokens × price), p50/p95 latency email → classified / alert / draft (Admin → 📈)
+- [x] CI/CD: GitHub Actions ruff + pytest on 3.11/3.12; SSH deploy to the VM on main with health check (`docs/ci-cd.md`)
+- [ ] Label ~100 real emails and publish `docs/evaluation.md`
+- [ ] Enable auto-deploy (deploy user + GitHub secrets)
+
 ### Phase 8 — Later
 - [ ] Google restricted-scope verification (removes the weekly reconnect)
 - [ ] Auto-send for allowlisted intents (`thank_you`, `acknowledgement`), opt-in per user, `gmail.send` scope, full audit
