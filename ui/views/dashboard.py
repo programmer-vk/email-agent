@@ -284,9 +284,40 @@ def _list(user_id: int, gmail_address: str | None, items, empty: str, name: str,
             st.rerun()
 
 
+REFRESH_SECONDS = 30
+
+
+def _inbox_fingerprint(user_id: int) -> tuple:
+    """Changes whenever the worker syncs new mail, classifies, drafts or fires a timer."""
+    from sqlalchemy import func, select
+
+    from agent.models import DraftTimer, GmailDraft, GmailThread, ThreadDecision
+
+    with session_scope() as s:
+        return (
+            s.scalar(select(func.max(GmailThread.updated_at)).where(GmailThread.user_id == user_id)),
+            s.scalar(select(func.max(ThreadDecision.id)).where(ThreadDecision.user_id == user_id)),
+            s.scalar(select(func.max(GmailDraft.id)).where(GmailDraft.user_id == user_id)),
+            s.scalar(select(func.count()).select_from(DraftTimer).where(
+                DraftTimer.user_id == user_id, DraftTimer.status == "pending")),
+        )
+
+
+@st.fragment(run_every=REFRESH_SECONDS)
+def _auto_refresh(user_id: int) -> None:
+    """Reload the inbox when the background worker changed something (no reload if nothing changed)."""
+    key = "inbox_fingerprint"
+    current = _inbox_fingerprint(user_id)
+    previous = st.session_state.get(key)
+    st.session_state[key] = current
+    if previous is not None and previous != current:
+        st.rerun(scope="app")
+
+
 def render() -> None:
     user = session.require_user()
     st.title("📥 Inbox")
+    _auto_refresh(user.id)
     can_sync, gmail_address = _gmail_status(user.id)
     hb = worker_status()
     with session_scope() as s:
