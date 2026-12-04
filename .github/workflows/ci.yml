@@ -33,11 +33,11 @@ jobs:
   deploy:
     name: Deploy to VM
     needs: test
-    # Pushes to main, or "Run workflow" on main (Actions tab), once the repository variable DEPLOY_ENABLED=true
-    # is set (Settings → Secrets and variables → Actions → Variables). See docs/ci-cd.md.
+    # Pushes to main, or "Run workflow" on main (Actions tab). Needs the VM_* secrets (see docs/ci-cd.md).
+    # Forks never deploy. To pause deploys: Actions → CI → "..." → Disable workflow.
     if: >-
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-      && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+      && github.ref == 'refs/heads/main' && github.repository == 'programmer-vk/email-agent'
     runs-on: ubuntu-latest
     environment: production
     concurrency:

@@ -7,7 +7,7 @@
 | **Lint + tests** (Python 3.11 and 3.12) | `ruff check .` (syntax errors, undefined names, unused imports), then the full `pytest` suite. Tests never call real services. |
 | **Deploy** (only on push to `main`, after tests pass) | Packages the code, uploads it to the VM over SSH, runs `deploy/update.sh` (backup DB → unpack → install requirements → migrate → restart), then checks `https://<host>/_stcore/health`. |
 
-Deploy is **off** until you finish the one-time setup below. Tests run from the first push.
+Deploy needs the one-time setup below (until then the deploy job fails at the SSH step). To pause deploys: **Actions → CI → … → Disable workflow**.
 
 ## One-time setup
 
@@ -28,7 +28,7 @@ To create a key pair: `ssh-keygen -t ed25519 -N "" -C github-actions-deploy -f d
 
 > Security note: whoever holds the deploy key can ship code that runs on the server. Keep it only in GitHub Secrets. To revoke it, delete `/home/deploy/.ssh/authorized_keys`.
 
-### 2. GitHub secrets and variable
+### 2. GitHub secrets
 In the repository, go to **Settings → Secrets and variables → Actions**.
 
 | Kind | Name | Value |
@@ -36,7 +36,6 @@ In the repository, go to **Settings → Secrets and variables → Actions**.
 | Secret | `VM_HOST` | your domain, e.g. `myagent.duckdns.org` |
 | Secret | `VM_SSH_KEY` | the **private** key file `deploy_key` (whole file, including the BEGIN/END lines) |
 | Secret | `VM_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 <your domain>` (pins the server's identity) |
-| Variable | `DEPLOY_ENABLED` | `true` |
 
 Optional: under **Settings → Environments → production**, add yourself as a *required reviewer*. Each deploy then waits for your click.
 
