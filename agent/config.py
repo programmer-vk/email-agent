@@ -47,7 +47,7 @@ def get_settings() -> Settings:
     default_db = f"sqlite:///{(ROOT / 'data' / 'email_agent.db').as_posix()}"
     smtp_user = _get("SMTP_USER")
     return Settings(
-        app_name=_get("APP_NAME", "Gmail Agent"),
+        app_name=_get("APP_NAME", "InboxPilot AI"),
         base_url=_get("APP_BASE_URL", "http://localhost:8501"),
         database_url=_get("DATABASE_URL", default_db),
         encryption_key=_get("APP_ENCRYPTION_KEY"),

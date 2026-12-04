@@ -1,5 +1,5 @@
 [Unit]
-Description=Gmail agent - web app (Streamlit)
+Description=InboxPilot AI - web app (Streamlit)
 After=network-online.target
 Wants=network-online.target
 

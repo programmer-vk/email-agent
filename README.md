@@ -1,4 +1,4 @@
-# 📬 Gmail Agent
+# 📬 InboxPilot AI: Agentic Gmail Triage and Reply Assistant
 
 [![CI](https://github.com/programmer-vk/email-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/programmer-vk/email-agent/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)

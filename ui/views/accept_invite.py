@@ -16,7 +16,7 @@ def render() -> None:
     token = st.query_params.get("invite", "")
     _, mid, _ = st.columns([1, 1.2, 1])
     with mid:
-        st.title("📬 Join Gmail Agent")
+        st.title("📬 Join InboxPilot AI")
 
         with session_scope() as s:
             try:

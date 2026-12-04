@@ -1,4 +1,4 @@
-"""Gmail Agent: Streamlit entry point.
+"""InboxPilot AI: Streamlit entry point.
 
     streamlit run ui/app.py
 """
@@ -17,7 +17,7 @@ from ui import session  # noqa: E402
 from ui.views import (accept_invite, admin, dashboard, evaluation, labeling, login,  # noqa: E402
                       oauth_callback, settings, usage)
 
-st.set_page_config(page_title="Gmail Agent", page_icon="📬", layout="wide")
+st.set_page_config(page_title="InboxPilot AI", page_icon="📬", layout="wide")
 
 
 @st.cache_resource

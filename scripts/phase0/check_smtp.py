@@ -21,7 +21,7 @@ def check() -> str:
     msg = EmailMessage()
     msg["From"] = sender
     msg["To"] = to
-    msg["Subject"] = "Gmail Agent: Phase 0 SMTP test"
+    msg["Subject"] = "InboxPilot AI: Phase 0 SMTP test"
     msg.set_content("If you can read this, invite emails will work.")
 
     if port == 465:

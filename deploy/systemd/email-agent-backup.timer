@@ -1,5 +1,5 @@
 [Unit]
-Description=Gmail agent - nightly database backup at 02:30
+Description=InboxPilot AI - nightly database backup at 02:30
 
 [Timer]
 OnCalendar=*-*-* 02:30:00

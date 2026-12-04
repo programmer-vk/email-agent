@@ -1,1 +1,1 @@
-"""Gmail Agent core package."""
+"""InboxPilot AI core package."""

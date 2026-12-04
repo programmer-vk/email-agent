@@ -1,5 +1,5 @@
 [Unit]
-Description=Gmail agent - nightly database backup
+Description=InboxPilot AI - nightly database backup
 
 [Service]
 Type=oneshot

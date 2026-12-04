@@ -67,7 +67,7 @@ def send_test(user_id: int, channel: str) -> None:
         target = get_targets(s, user_id).get(channel)
         if target is None:
             raise ChannelError("Set this channel up first.")
-        _deliver(target, "✅ Gmail Agent test message: alerts will arrive here.")
+        _deliver(target, "✅ InboxPilot AI test message: alerts will arrive here.")
         target.verified_at = utcnow()
 
 
@@ -94,7 +94,7 @@ def process_telegram_updates() -> int:
         if not text.startswith("/start") or not chat.get("id"):
             continue
         code = text.split(maxsplit=1)[1] if " " in text else ""
-        reply = "To link alerts, open the link from Gmail Agent → My Settings → Telegram."
+        reply = "To link alerts, open the link from InboxPilot AI → My Settings → Telegram."
         with session_scope() as s:
             row = s.scalar(select(LinkCode).where(LinkCode.code_hash == hash_token(code))) if code else None
             if row and row.used_at is None and row.expires_at > utcnow():
@@ -104,7 +104,7 @@ def process_telegram_updates() -> int:
                 s.add(target)
                 user = s.get(User, row.user_id)
                 audit.log(s, "notify_telegram_linked", actor_id=row.user_id)
-                reply = f"✅ Linked. {user.name}, urgent email alerts from Gmail Agent will arrive here."
+                reply = f"✅ Linked. {user.name}, urgent email alerts from InboxPilot AI will arrive here."
                 linked += 1
             elif code:
                 reply = "This link is invalid or expired. Create a new one in My Settings."

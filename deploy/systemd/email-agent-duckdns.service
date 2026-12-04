@@ -1,5 +1,5 @@
 [Unit]
-Description=Gmail agent - update DuckDNS IP
+Description=InboxPilot AI - update DuckDNS IP
 After=network-online.target
 Wants=network-online.target
 

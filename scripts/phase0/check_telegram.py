@@ -37,7 +37,7 @@ def check() -> str:
             print(f"  Found chat: {cid} ({who})  -> put this in TEST_TELEGRAM_CHAT_ID")
         return "token OK; set TEST_TELEGRAM_CHAT_ID and run again to send a test message"
 
-    _call(base, "sendMessage", chat_id=chat_id, text="✅ Gmail Agent: Phase 0 Telegram test")
+    _call(base, "sendMessage", chat_id=chat_id, text="✅ InboxPilot AI: Phase 0 Telegram test")
     return f"@{bot['username']} sent a test message to chat {chat_id}"
 
 

@@ -7,7 +7,7 @@ import requests
 from _common import env, main
 
 NAME = "WhatsApp"
-TEXT = "Gmail Agent: Phase 0 WhatsApp test"
+TEXT = "InboxPilot AI: Phase 0 WhatsApp test"
 
 
 def _twilio(to: str) -> str:

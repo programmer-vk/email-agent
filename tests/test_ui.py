@@ -32,7 +32,7 @@ def _sign_in(at, email, password):
 def test_login_page_shown_when_signed_out(admin):
     at = _app().run()
     assert not at.exception
-    assert "Gmail Agent" in _texts(at)
+    assert "InboxPilot AI" in _texts(at)
     assert "Invite-only" in _texts(at)
 
 

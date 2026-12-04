@@ -1,5 +1,5 @@
 [Unit]
-Description=Gmail agent - update DuckDNS IP every 5 minutes
+Description=InboxPilot AI - update DuckDNS IP every 5 minutes
 
 [Timer]
 OnBootSec=30s

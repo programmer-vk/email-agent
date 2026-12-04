@@ -8,7 +8,7 @@ from ui import session
 def render() -> None:
     _, mid, _ = st.columns([1, 1.2, 1])
     with mid:
-        st.title("📬 Gmail Agent")
+        st.title("📬 InboxPilot AI")
         st.caption("Invite-only. Ask your admin for an invite link.")
         session.show_flash()
 

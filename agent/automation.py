@@ -191,10 +191,10 @@ def gmail_expiry_alerts(now: datetime | None = None) -> int:
             days = gmail_oauth.days_left(token)
             if token.status != "ok" or days <= 0:
                 queued += notify.enqueue(s, token.user_id, "gmail_expired", key,
-                                         "❌ Gmail Agent: your Gmail access has expired, so the agent is paused for you. "
+                                         "❌ InboxPilot AI: your Gmail access has expired, so the agent is paused for you. "
                                          f"Reconnect in My Settings: {_app_url()}")
             elif days <= 1:
                 queued += notify.enqueue(s, token.user_id, "gmail_expiring", key,
-                                         "⚠️ Gmail Agent: your Gmail access expires in less than a day. "
+                                         "⚠️ InboxPilot AI: your Gmail access expires in less than a day. "
                                          f"Reconnect in My Settings to keep the agent running: {_app_url()}")
     return queued

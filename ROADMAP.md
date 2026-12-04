@@ -1,4 +1,4 @@
-# Gmail Agent — Workflow & Roadmap
+# InboxPilot AI — Workflow & Roadmap
 
 > Status: design only (no code yet). Last updated: 2026-11-26
 > - **Decision engine:** JEV (TypeSafe System One, https://docs.typesafe.ai) handles intent and decisions.
@@ -164,7 +164,7 @@ Actions per pending invite:
 - Sent through plain **SMTP** configured in `.env`. The default is the admin's Gmail with an **App Password** (needs 2-step verification on that Google account). Free, no subscription, and it does **not** need the `gmail.send` scope on the agent.
 - Any other SMTP provider can be used by changing the `.env` values.
 - Content:
-  - subject "You're invited to Gmail Agent"
+  - subject "You're invited to InboxPilot AI"
   - who invited them
   - the invite link
   - expiry date

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time (and re-runnable) setup of the Gmail agent on a fresh Ubuntu 24.04 VM (GCP e2-micro).
+# One-time (and re-runnable) setup of InboxPilot AI on a fresh Ubuntu 24.04 VM (GCP e2-micro).
 #
 #   sudo bash deploy/setup.sh <name>.duckdns.org [Asia/Kolkata]
 #

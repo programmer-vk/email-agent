@@ -1,5 +1,5 @@
 [Unit]
-Description=Gmail agent - background worker (sync, classify, drafts, alerts, Gmail push)
+Description=InboxPilot AI - background worker (sync, classify, drafts, alerts, Gmail push)
 After=network-online.target
 Wants=network-online.target
 
